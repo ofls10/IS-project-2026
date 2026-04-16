@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>⚽ Soccer Trivia Challenge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:      #16a34a;
+      --green-dark: #0f5c2e;
+      --green-light:#22c55e;
+      --gold:       #facc15;
+      --gold-dark:  #ca8a04;
+      --red:        #ef4444;
+      --bg:         #0a1a0a;
+      --card:       rgba(255,255,255,0.05);
+      --border:     rgba(255,255,255,0.1);
+      --text:       #f0fdf4;
+      --muted:      rgba(255,255,255,0.45);
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 3rem;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grass-stripe background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(22,163,74,0.04) 0px,
+        rgba(22,163,74,0.04) 40px,
+        transparent 40px,
+        transparent 80px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 700px;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .site-header .ball {
+      font-size: 3.2rem;
+      display: block;
+      animation: spin 4s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .site-header h1 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 3.4rem;
+      letter-spacing: .08em;
+      background: linear-gradient(135deg, var(--green-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin-top: .25rem;
+    }
+    .site-header p {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-top: .3rem;
+    }
+
+    /* ── DIFFICULTY PICKER ── */
+    #screen-difficulty { text-align: center; }
+    #screen-difficulty h2 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2rem;
+      letter-spacing: .06em;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+    }
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .diff-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: center;
+    }
+    .diff-card:hover, .diff-card.selected {
+      border-color: var(--gold);
+      background: rgba(250,204,21,.08);
+      transform: translateY(-3px);
+    }
+    .diff-card .diff-icon { font-size: 2.2rem; display: block; margin-bottom: .5rem; }
+    .diff-card .diff-name {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.4rem;
+      letter-spacing: .06em;
+      color: var(--gold);
+    }
+    .diff-card .diff-desc { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+
+    /* ── START BUTTON ── */
+    .btn-start {
+      background: linear-gradient(135deg, var(--green), var(--green-light));
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: .85rem 2.5rem;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.6rem;
+      letter-spacing: .1em;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(22,163,74,.4);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(22,163,74,.55); }
+    .btn-start:active { transform: scale(.97); }
+
+    /* ── QUIZ SCREEN ── */
+    #screen-quiz { display: none; }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-bottom: 1.25rem;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: .8rem;
+      color: var(--muted);
+      margin-bottom: .4rem;
+      font-weight: 700;
+    }
+    .progress-track {
+      height: 6px;
+      background: rgba(255,255,255,.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+      border-radius: 3px;
+      transition: width .4s ease;
+    }
+
+    /* Stats row */
+    .stats-row {
+      display: flex;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-pill {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: .6rem;
+      text-align: center;
+    }
+    .stat-pill .val {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.5rem;
+      color: var(--gold);
+      letter-spacing: .04em;
+      display: block;
+    }
+    .stat-pill .lbl {
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+
+    /* Category badge */
+    .q-category {
+      display: inline-block;
+      background: rgba(22,163,74,.2);
+      border: 1px solid rgba(22,163,74,.4);
+      color: var(--green-light);
+      font-size: .75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      padding: .25rem .8rem;
+      border-radius: 50px;
+      margin-bottom: 1rem;
+    }
+
+    /* Question card */
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem 1.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.55;
+      color: white;
+    }
+
+    /* Answer options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+      margin-bottom: 1.25rem;
+    }
+    .opt-btn {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: .9rem 1rem;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: .92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.4;
+      transition: all .18s;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .opt-btn .opt-letter {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      transition: background .18s;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(250,204,21,.08);
+      transform: translateY(-1px);
+    }
+    .opt-btn:hover:not(:disabled) .opt-letter {
+      background: var(--gold);
+      color: #0a1a0a;
+    }
+    .opt-btn.correct {
+      border-color: var(--green-light);
+      background: rgba(34,197,94,.15);
+      color: var(--green-light);
+    }
+    .opt-btn.correct .opt-letter { background: var(--green-light); color: #0a1a0a; }
+    .opt-btn.wrong {
+      border-color: var(--red);
+      background: rgba(239,68,68,.12);
+      color: var(--red);
+    }
+    .opt-btn.wrong .opt-letter { background: var(--red); color: white; }
+    .opt-btn:disabled { cursor: default; }
+
+    /* Feedback bar */
+    .feedback-bar {
+      border-radius: 14px;
+      padding: .9rem 1.25rem;
+      margin-bottom: 1.25rem;
+      font-weight: 700;
+      font-size: .95rem;
+      display: none;
+      align-items: center;
+      gap: .75rem;
+    }
+    .feedback-bar.show { display: flex; }
+    .feedback-bar.correct-fb { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: var(--green-light); }
+    .feedback-bar.wrong-fb  { background: rgba(239,68,68,.12);  border: 1px solid rgba(239,68,68,.35);  color: #fca5a5; }
+    .feedback-bar .fb-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .feedback-bar .fb-fact { font-size: .82rem; color: var(--muted); margin-top: .2rem; font-weight: 600; }
+
+    /* Timer bar */
+    .timer-wrap { margin-bottom: 1.25rem; }
+    .timer-track {
+      height: 8px;
+      background: rgba(255,255,255,.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width .9s linear, background .3s;
+      background: var(--green-light);
+    }
+    .timer-label {
+      font-size: .75rem;
+      color: var(--muted);
+      text-align: right;
+      margin-top: .25rem;
+      font-weight: 700;
+    }
+
+    /* Next button */
+    .btn-next {
+      width: 100%;
+      background: linear-gradient(135deg, var(--green), var(--green-light));
+      color: white;
+      border: none;
+      border-radius: 14px;
+      padding: .85rem;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.4rem;
+      letter-spacing: .08em;
+      cursor: pointer;
+      display: none;
+      transition: opacity .2s;
+    }
+    .btn-next:hover { opacity: .88; }
+
+    /* ── RESULTS SCREEN ── */
+    #screen-results { display: none; text-align: center; }
+    .trophy { font-size: 5rem; display: block; margin-bottom: .75rem; }
+    #screen-results h2 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2.8rem;
+      letter-spacing: .06em;
+      margin-bottom: .5rem;
+    }
+    .final-score-ring {
+      width: 150px; height: 150px;
+      border-radius: 50%;
+      background: conic-gradient(var(--green-light) var(--pct, 0%), rgba(255,255,255,.08) 0%);
+      display: flex; align-items: center; justify-content: center;
+      margin: 1.5rem auto;
+      position: relative;
+    }
+    .final-score-ring::before {
+      content: '';
+      position: absolute;
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      background: var(--bg);
+    }
+    .final-score-inner {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+    .final-score-inner .big {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2.8rem;
+      color: var(--gold);
+      letter-spacing: .04em;
+      line-height: 1;
+      display: block;
+    }
+    .final-score-inner .small {
+      font-size: .75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: .75rem;
+      margin: 1.25rem 0;
+    }
+    .result-stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem .75rem;
+    }
+    .result-stat .rv {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2rem;
+      color: var(--gold);
+      display: block;
+    }
+    .result-stat .rl { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .rank-badge {
+      display: inline-block;
+      padding: .5rem 1.5rem;
+      border-radius: 50px;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.3rem;
+      letter-spacing: .08em;
+      margin-bottom: 1.5rem;
+    }
+    .btn-play-again {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      color: #0a1a0a;
+      border: none;
+      border-radius: 50px;
+      padding: .85rem 2.5rem;
+      font-family: 'Bebas Neue', cursive;
+      font-size: 1.5rem;
+      letter-spacing: .1em;
+      cursor: pointer;
+      margin-bottom: .75rem;
+      transition: transform .15s;
+      width: 100%;
+    }
+    .btn-play-again:hover { transform: translateY(-2px); }
+    .back-link {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .85rem;
+      margin-top: 1rem;
+      transition: color .2s;
+    }
+    .back-link:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="site-header">
+    <span class="ball">⚽</span>
+    <h1>Soccer Trivia Challenge</h1>
+    <p>How well do you know the beautiful game?</p>
+  </div>
+
+  <!-- ══ SCREEN 1: DIFFICULTY ══ -->
+  <div id="screen-difficulty">
+    <h2>Choose Your Difficulty</h2>
+    <div class="diff-grid">
+      <div class="diff-card selected" onclick="selectDiff('easy', this)">
+        <span class="diff-icon">🌱</span>
+        <div class="diff-name">Rookie</div>
+        <div class="diff-desc">Basic knowledge<br/>15s per question</div>
+      </div>
+      <div class="diff-card" onclick="selectDiff('medium', this)">
+        <span class="diff-icon">⚡</span>
+        <div class="diff-name">Pro</div>
+        <div class="diff-desc">Intermediate<br/>12s per question</div>
+      </div>
+      <div class="diff-card" onclick="selectDiff('hard', this)">
+        <span class="diff-icon">🔥</span>
+        <div class="diff-name">Legend</div>
+        <div class="diff-desc">Expert level<br/>10s per question</div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startGame()">⚽ Kick Off!</button>
+    <a href="soccer.html" class="back-link" style="margin-top:1.5rem;">← Back to Soccer Page</a>
+  </div>
+
+  <!-- ══ SCREEN 2: QUIZ ══ -->
+  <div id="screen-quiz">
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="q-counter">Question 1 / 10</span>
+        <span id="q-diff-label">🌱 Rookie</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-pill"><span class="val" id="stat-score">0</span><span class="lbl">Score</span></div>
+      <div class="stat-pill"><span class="val" id="stat-streak">0🔥</span><span class="lbl">Streak</span></div>
+      <div class="stat-pill"><span class="val" id="stat-correct">0/0</span><span class="lbl">Correct</span></div>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-wrap">
+      <div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+      <div class="timer-label" id="timer-label">15s</div>
+    </div>
+
+    <!-- Question -->
+    <div class="question-card">
+      <div class="q-category" id="q-category">History</div>
+      <div class="question-text" id="question-text">Loading question...</div>
+    </div>
+
+    <!-- Options -->
+    <div class="options-grid" id="options-grid"></div>
+
+    <!-- Feedback -->
+    <div class="feedback-bar" id="feedback-bar">
+      <span class="fb-icon" id="fb-icon"></span>
+      <div>
+        <div id="fb-msg"></div>
+        <div class="fb-fact" id="fb-fact"></div>
+      </div>
+    </div>
+
+    <!-- Next -->
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next Question →</button>
+
+  </div>
+
+  <!-- ══ SCREEN 3: RESULTS ══ -->
+  <div id="screen-results">
+    <span class="trophy" id="result-trophy">🏆</span>
+    <h2 id="result-title">Full Time!</h2>
+    <div class="rank-badge" id="rank-badge">World Class</div>
+    <div class="final-score-ring" id="score-ring">
+      <div class="final-score-inner">
+        <span class="big" id="final-score-num">0</span>
+        <span class="small">Points</span>
+      </div>
+    </div>
+    <div class="result-stats">
+      <div class="result-stat"><span class="rv" id="res-correct">0</span><span class="rl">Correct</span></div>
+      <div class="result-stat"><span class="rv" id="res-accuracy">0%</span><span class="rl">Accuracy</span></div>
+      <div class="result-stat"><span class="rv" id="res-streak">0</span><span class="rl">Best Streak</span></div>
+    </div>
+    <button class="btn-play-again" onclick="resetGame()">🔄 Play Again</button>
+    <a href="soccer.html" class="back-link">← Back to Soccer Page</a>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════
+//  QUESTION BANK
+// ══════════════════════════════
+const ALL_QUESTIONS = [
+  // HISTORY
+  { cat:"History", q:"In what year was FIFA founded?", opts:["1900","1904","1912","1920"], ans:1, fact:"FIFA was founded in Paris on May 21, 1904." },
+  { cat:"History", q:"Which country hosted the first FIFA World Cup in 1930?", opts:["Brazil","Argentina","Uruguay","Italy"], ans:2, fact:"Uruguay won the inaugural World Cup on home soil." },
+  { cat:"History", q:"Who scored the famous 'Hand of God' goal in 1986?", opts:["Pelé","Ronaldo","Maradona","Zidane"], ans:2, fact:"Maradona scored it against England in the 1986 World Cup quarterfinals." },
+  { cat:"History", q:"Which nation has won the most FIFA World Cup titles?", opts:["Germany","Italy","Argentina","Brazil"], ans:3, fact:"Brazil has won 5 World Cup titles (1958, 62, 70, 94, 2002)." },
+  { cat:"History", q:"When did women's soccer first appear at the Olympics?", opts:["1984","1992","1996","2000"], ans:2, fact:"Women's football debuted at the 1996 Atlanta Olympics." },
+  { cat:"History", q:"Which club did Pelé spend most of his career at?", opts:["Flamengo","Santos","Corinthians","Real Madrid"], ans:1, fact:"Pelé played for Santos FC from 1956 to 1974." },
+
+  // WORLD CUP
+  { cat:"World Cup", q:"How many goals did Ronaldo (Brazil) score in the 2002 World Cup?", opts:["6","7","8","9"], ans:2, fact:"Ronaldo scored 8 goals and won the Golden Boot in 2002." },
+  { cat:"World Cup", q:"Which player has won the most World Cup medals?", opts:["Pelé","Cafu","Ronaldo","Kylian Mbappé"], ans:1, fact:"Pelé won 3 World Cup titles (1958, 1962, 1970)." },
+  { cat:"World Cup", q:"Who won the 2018 World Cup?", opts:["Croatia","Belgium","France","England"], ans:2, fact:"France beat Croatia 4-2 in the final in Russia." },
+  { cat:"World Cup", q:"Which World Cup had the highest total goals scored?", opts:["1994","1998","2014","2006"], ans:2, fact:"France 1998 had 171 goals across 64 matches." },
+  { cat:"World Cup", q:"Who holds the record for most World Cup goals all-time?", opts:["Miroslav Klose","Ronaldo","Gerd Müller","Just Fontaine"], ans:0, fact:"Miroslav Klose scored 16 World Cup goals for Germany." },
+  { cat:"World Cup", q:"Which country won the 2022 World Cup in Qatar?", opts:["France","Brazil","Argentina","Croatia"], ans:2, fact:"Argentina beat France on penalties in one of the greatest finals ever." },
+
+  // CLUBS
+  { cat:"Clubs", q:"Which club has won the most UEFA Champions League titles?", opts:["Barcelona","Bayern Munich","Real Madrid","AC Milan"], ans:2, fact:"Real Madrid has won the Champions League a record 15 times." },
+  { cat:"Clubs", q:"What is the nickname of Manchester United?", opts:["The Citizens","The Red Devils","The Gunners","The Blues"], ans:1, fact:"Manchester United are known as The Red Devils." },
+  { cat:"Clubs", q:"Which Italian club is known as 'The Old Lady'?", opts:["Inter Milan","AC Milan","Napoli","Juventus"], ans:3, fact:"Juventus is called 'La Vecchia Signora' (The Old Lady)." },
+  { cat:"Clubs", q:"In what city is FC Barcelona based?", opts:["Madrid","Seville","Barcelona","Valencia"], ans:2, fact:"FC Barcelona was founded in 1899 in Barcelona, Catalonia." },
+  { cat:"Clubs", q:"Which club did Lionel Messi leave to join PSG in 2021?", opts:["Real Madrid","Juventus","Barcelona","Atletico Madrid"], ans:2, fact:"Messi left Barcelona after 17 years due to the club's financial issues." },
+  { cat:"Clubs", q:"What color is the home kit of Arsenal FC?", opts:["Blue & white","Red & white","All red","Red & black"], ans:1, fact:"Arsenal's iconic red and white home kit has been worn since the 1930s." },
+
+  // PLAYERS
+  { cat:"Players", q:"Which player is nicknamed 'CR7'?", opts:["Carlos Ramos","Cristiano Ronaldo","Carlos Rodriguez","César Ramos"], ans:1, fact:"CR7 stands for Cristiano Ronaldo's initials and shirt number." },
+  { cat:"Players", q:"How many Ballon d'Or awards has Lionel Messi won?", opts:["6","7","8","9"], ans:2, fact:"Messi won his 8th Ballon d'Or in 2023, a record." },
+  { cat:"Players", q:"Which country does Kylian Mbappé represent?", opts:["Senegal","Belgium","France","Ivory Coast"], ans:2, fact:"Mbappé was born in Bondy, France and plays for the French national team." },
+  { cat:"Players", q:"Who is known as 'The Egyptian King'?", opts:["Salah","Mane","Aubameyang","Ziyech"], ans:0, fact:"Mohamed Salah earned the nickname after his stunning performances at Liverpool." },
+  { cat:"Players", q:"Which goalkeeper holds the record for most clean sheets in the Premier League?", opts:["David Seaman","Petr Cech","Edwin van der Sar","David de Gea"], ans:1, fact:"Petr Cech kept 202 clean sheets in the Premier League." },
+  { cat:"Players", q:"What nationality is Luka Modrić?", opts:["Serbian","Bosnian","Croatian","Slovenian"], ans:2, fact:"Modrić is Croatian and won the Ballon d'Or in 2018." },
+
+  // RULES & TACTICS
+  { cat:"Rules", q:"How many players are on the field per team during a match?", opts:["10","11","12","9"], ans:1, fact:"Each team fields exactly 11 players, including the goalkeeper." },
+  { cat:"Rules", q:"How long is extra time in a knockout match?", opts:["20 mins","30 mins","25 mins","15 mins"], ans:1, fact:"Extra time consists of two 15-minute halves (30 minutes total)." },
+  { cat:"Rules", q:"What is the distance from the penalty spot to the goal line?", opts:["10 yards","11 yards","12 yards","8 yards"], ans:2, fact:"The penalty spot is exactly 12 yards (11 metres) from the goal line." },
+  { cat:"Rules", q:"A player receives two yellow cards. What happens next?", opts:["Free kick","Penalty","Red card — sent off","Warning only"], ans:2, fact:"Two yellow cards in the same match results in an automatic red card." },
+  { cat:"Rules", q:"What is the offside rule based on?", opts:["Ball position","Defender's feet","Attacker's head","Goalkeeper position"], ans:1, fact:"Offside is judged by the position of the second-to-last defender." },
+
+  // LEAGUES
+  { cat:"Leagues", q:"Which league is known as 'La Liga'?", opts:["Italian Serie A","German Bundesliga","Spanish League","French Ligue 1"], ans:2, fact:"La Liga is the top professional football division of the Spanish football league system." },
+  { cat:"Leagues", q:"How many teams are in the English Premier League?", opts:["18","20","22","24"], ans:1, fact:"The Premier League has consisted of 20 clubs since its second season in 1995." },
+  { cat:"Leagues", q:"Which team has won the most Premier League titles?", opts:["Chelsea","Arsenal","Liverpool","Manchester United"], ans:3, fact:"Manchester United have won the most Premier League titles with 13." },
+  { cat:"Leagues", q:"What is the top division in Germany called?", opts:["Bundesliga","Superliga","Primera División","Liga 1"], ans:0, fact:"The Bundesliga was founded in 1963 and is one of the most attended leagues in the world." },
+];
+
+// ══════════════════════════════
+//  GAME STATE
+// ══════════════════════════════
+const DIFF_SETTINGS = {
+  easy:   { label:"🌱 Rookie",  time:15, multiplier:1   },
+  medium: { label:"⚡ Pro",     time:12, multiplier:1.5 },
+  hard:   { label:"🔥 Legend",  time:10, multiplier:2   },
+};
+
+let difficulty = 'easy';
+let questions  = [];
+let current    = 0;
+let score      = 0;
+let streak     = 0;
+let bestStreak = 0;
+let correct    = 0;
+let answered   = false;
+let timerInterval;
+let timeLeft;
+
+function selectDiff(diff, el) {
+  difficulty = diff;
+  document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  questions = shuffle(ALL_QUESTIONS).slice(0, 10);
+  current = 0; score = 0; streak = 0; bestStreak = 0; correct = 0;
+  document.getElementById('screen-difficulty').style.display = 'none';
+  document.getElementById('screen-quiz').style.display = 'block';
+  document.getElementById('q-diff-label').textContent = DIFF_SETTINGS[difficulty].label;
+  loadQuestion();
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+  const total = questions.length;
+  const diff = DIFF_SETTINGS[difficulty];
+
+  // Progress
+  document.getElementById('q-counter').textContent = `Question ${current+1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${(current/total)*100}%`;
+
+  // Stats
+  document.getElementById('stat-score').textContent   = score;
+  document.getElementById('stat-streak').textContent  = streak + (streak >= 3 ? '🔥' : '');
+  document.getElementById('stat-correct').textContent = `${correct}/${current}`;
+
+  // Question
+  document.getElementById('q-category').textContent  = q.cat;
+  document.getElementById('question-text').textContent = q.q;
+
+  // Options
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i, btn, q);
+    grid.appendChild(btn);
+  });
+
+  // Feedback hidden
+  const fb = document.getElementById('feedback-bar');
+  fb.className = 'feedback-bar';
+  document.getElementById('btn-next').style.display = 'none';
+
+  // Timer
+  startTimer(diff.time);
+}
+
+function startTimer(seconds) {
+  clearInterval(timerInterval);
+  timeLeft = seconds;
+  updateTimerUI(seconds, seconds);
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI(timeLeft, seconds);
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerUI(t, max) {
+  const pct = (t / max) * 100;
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = t > max*.5 ? 'var(--green-light)' : t > max*.25 ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('timer-label').textContent = t + 's';
+}
+
+function timeUp() {
+  answered = true;
+  streak = 0;
+  document.getElementById('stat-streak').textContent = '0';
+  showFeedback(false, null, questions[current]);
+  disableOptions();
+  document.getElementById('btn-next').style.display = 'block';
+}
+
+function selectAnswer(idx, btn, q) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[q.ans].classList.add('correct');
+
+  const isCorrect = idx === q.ans;
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    correct++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    const bonus = streak >= 3 ? Math.round(100 * DIFF_SETTINGS[difficulty].multiplier * 1.5) : Math.round(100 * DIFF_SETTINGS[difficulty].multiplier);
+    score += bonus + Math.round(timeLeft * 5);
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+  }
+
+  document.getElementById('stat-score').textContent   = score;
+  document.getElementById('stat-streak').textContent  = streak + (streak >= 3 ? '🔥' : '');
+  document.getElementById('stat-correct').textContent = `${correct}/${current+1}`;
+
+  showFeedback(isCorrect, idx, q);
+  document.getElementById('btn-next').style.display = 'block';
+}
+
+function showFeedback(isCorrect, chosen, q) {
+  const bar  = document.getElementById('feedback-bar');
+  const icon = document.getElementById('fb-icon');
+  const msg  = document.getElementById('fb-msg');
+  const fact = document.getElementById('fb-fact');
+
+  if (isCorrect) {
+    bar.className = 'feedback-bar show correct-fb';
+    icon.textContent = '✅';
+    const streakBonus = streak >= 3 ? ` (+streak bonus 🔥)` : '';
+    msg.textContent  = `Correct! +${Math.round(100 * DIFF_SETTINGS[difficulty].multiplier) + Math.round(timeLeft*5)} pts${streakBonus}`;
+  } else {
+    bar.className = 'feedback-bar show wrong-fb';
+    icon.textContent = chosen === null ? '⏱️' : '❌';
+    msg.textContent  = chosen === null ? "Time's up!" : `Wrong! The answer was: ${q.opts[q.ans]}`;
+  }
+  fact.textContent = '💡 ' + q.fact;
+}
+
+function disableOptions() {
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    b.disabled = true;
+    if (parseInt(b.dataset?.idx) === questions[current].ans) b.classList.add('correct');
+  });
+  // Mark correct answer
+  const btns = document.querySelectorAll('.opt-btn');
+  btns[questions[current].ans].classList.add('correct');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showResults();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('screen-quiz').style.display = 'none';
+  const res = document.getElementById('screen-results');
+  res.style.display = 'block';
+
+  const accuracy = Math.round((correct / questions.length) * 100);
+  const pct = accuracy;
+
+  // Score ring
+  document.getElementById('score-ring').style.setProperty('--pct', pct + '%');
+  document.getElementById('final-score-num').textContent = score;
+  document.getElementById('res-correct').textContent  = `${correct}/${questions.length}`;
+  document.getElementById('res-accuracy').textContent = accuracy + '%';
+  document.getElementById('res-streak').textContent   = bestStreak;
+
+  // Rank
+  let trophy, title, rank, rankColor;
+  if (accuracy === 100)       { trophy='🏆'; title='Perfect Score!';      rank='World Class Legend';  rankColor='linear-gradient(135deg,#facc15,#ca8a04)'; }
+  else if (accuracy >= 80)    { trophy='🥇'; title='Outstanding!';         rank='International Pro';    rankColor='linear-gradient(135deg,#22c55e,#16a34a)'; }
+  else if (accuracy >= 60)    { trophy='🥈'; title='Solid Performance!';   rank='Club Captain';         rankColor='linear-gradient(135deg,#60a5fa,#2563eb)'; }
+  else if (accuracy >= 40)    { trophy='🥉'; title='Not Bad!';             rank='Rising Star';          rankColor='linear-gradient(135deg,#f97316,#ea580c)'; }
+  else                        { trophy='⚽'; title='Keep Practicing!';     rank='Sunday League Player'; rankColor='linear-gradient(135deg,#6b7280,#374151)'; }
+
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('result-title').textContent  = title;
+  const badge = document.getElementById('rank-badge');
+  badge.textContent = rank;
+  badge.style.background = rankColor;
+  badge.style.color = '#0a1a0a';
+}
+
+function resetGame() {
+  document.getElementById('screen-results').style.display = 'none';
+  document.getElementById('screen-difficulty').style.display = 'block';
+}
+</script>
+</body>
+</html>

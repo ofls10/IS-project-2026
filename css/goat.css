@@ -1,0 +1,472 @@
+/* ============================================
+   goat.css — From-scratch stylesheet
+   Soccer GOAT page: Messi & Ronaldo
+   Full dark grey theme — bigger text, white/grey fonts
+   ============================================ */
+
+/* ── 1. RESET & BASE ── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Open Sans', Arial, sans-serif;
+  background-color: #181818;
+  color: #e0e0e0;
+  min-height: 100vh;
+}
+
+/* ── 2. HEADER ── */
+#site-header {
+  background: #0f0f0f;
+  border-bottom: 4px solid #facc15;
+  padding: 2.5rem 2rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+#site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(250,204,21,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+#site-header h1 {
+  font-family: 'Bebas Neue', 'Impact', cursive;
+  font-size: 5rem;
+  color: #facc15;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-shadow: 0 0 40px rgba(250,204,21,0.35), 3px 3px 0 #000;
+  position: relative;
+}
+
+.tagline {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.15rem;
+  color: #c0c0c0;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  margin-top: .6rem;
+  font-weight: 300;
+  position: relative;
+}
+
+/* ── 3. NAVIGATION ── */
+#main-nav {
+  background-color: #0f0f0f;
+  border-bottom: 1px solid #2a2a2a;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem;
+  padding: .75rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+#main-nav a {
+  font-family: 'Oswald', sans-serif;
+  font-size: .95rem;
+  color: #aaaaaa;
+  text-decoration: none;
+  padding: .4rem 1rem;
+  border-radius: 4px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+
+#main-nav a:hover {
+  color: #facc15;
+  border-bottom-color: #facc15;
+}
+
+/* ── 4. HERO DIV ── */
+#hero-div {
+  position: relative;
+  width: 100%;
+  max-height: 500px;
+  overflow: hidden;
+}
+
+#hero-img {
+  width: 100%;
+  max-height: 500px;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+  filter: brightness(0.45);
+}
+
+#hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(24,24,24,0.35) 60%,
+    #181818 100%
+  );
+}
+
+#hero-text {
+  text-align: center;
+  padding: 1rem;
+}
+
+#hero-text h2 {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 4.5rem;
+  color: #ffffff;
+  letter-spacing: .1em;
+  text-shadow: 0 2px 24px rgba(0,0,0,0.9);
+  line-height: 1;
+}
+
+#hero-text p {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.3rem;
+  color: #facc15;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-top: .6rem;
+  font-weight: 300;
+}
+
+/* ── 5. MAIN CONTENT WRAPPER ── */
+#main-content {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 0 1.5rem 4rem;
+}
+
+/* ── 6. SECTION HEADINGS ── */
+.section-heading {
+  font-family: 'Bebas Neue', 'Impact', cursive;
+  font-size: 2.5rem;
+  color: #facc15;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  border-left: 5px solid #facc15;
+  padding-left: 1rem;
+  margin: 3rem 0 1.5rem;
+}
+
+/* ── 7. INTRO DIV ── */
+#intro-div {
+  background: #202020;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  margin: 2rem 0;
+  text-align: center;
+}
+
+#intro-div .section-heading {
+  border-left: none;
+  text-align: center;
+  margin-top: 0;
+}
+
+/* ── 8. BODY TEXT ── */
+.body-text {
+  font-family: 'Open Sans', sans-serif;
+  font-size: 1.08rem;
+  color: #d0d0d0;
+  line-height: 1.95;
+  margin-bottom: 1.25rem;
+}
+
+/* ── 9. PLAYER SECTION DIVS ── */
+#messi-div,
+#ronaldo-div {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+  background: #202020;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+#messi-div   { border-top: 3px solid #60a5fa; }
+#ronaldo-div { border-top: 3px solid #f87171; }
+
+/* ── UNIFORM IMAGE SIZE ── */
+.player-img-wrap {
+  flex: 0 0 220px;
+  width: 220px;
+  max-width: 220px;
+}
+
+.player-img {
+  width: 220px;
+  height: 260px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 12px;
+  display: block;
+}
+
+#messi-div .player-img {
+  border: 3px solid #60a5fa;
+  box-shadow: 0 8px 32px rgba(96,165,250,0.25);
+}
+
+.ronaldo-img {
+  border: 3px solid #f87171 !important;
+  box-shadow: 0 8px 32px rgba(248,113,113,0.25) !important;
+  object-position: center 15% !important;
+}
+
+.img-caption {
+  font-family: 'Open Sans', sans-serif;
+  font-size: .82rem;
+  color: #707070;
+  font-style: italic;
+  margin-top: .65rem;
+  text-align: center;
+  line-height: 1.5;
+  width: 220px;
+}
+
+.player-info { flex: 1; min-width: 240px; }
+
+/* ── 10. ACHIEVEMENT LISTS ── */
+.list-heading {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.15rem;
+  color: #facc15;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: .8rem;
+  font-weight: 600;
+}
+
+ol.achievements-list {
+  font-family: 'Open Sans', sans-serif;
+  color: #d8d8d8;
+  padding-left: 1.5rem;
+  font-size: 1.02rem;
+  line-height: 2.2;
+}
+
+ol.achievements-list > li {
+  margin-bottom: .5rem;
+  color: #f0f0f0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+ul.sub-list {
+  list-style: disc;
+  padding-left: 1.5rem;
+  margin-top: .2rem;
+  font-size: .93rem;
+  font-weight: 400;
+  color: #999;
+  line-height: 1.9;
+}
+
+/* ── 11. EL CLASICO DIV ── */
+#clasico-div {
+  background: #202020;
+  border: 1px solid #333;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  padding-bottom: 1.25rem;
+}
+
+.clasico-img {
+  width: 100%;
+  max-height: 400px;
+  object-fit: cover;
+  object-position: center 30%;
+  display: block;
+  filter: brightness(0.85);
+  transition: filter .3s;
+}
+
+.clasico-img:hover { filter: brightness(1); }
+
+/* ── 12. STATS DIV ── */
+#stats-div {
+  background: #202020;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  overflow-x: auto;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 1rem;
+}
+
+.stats-table th {
+  padding: .9rem 1rem;
+  text-align: center;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  border-bottom: 2px solid #333;
+  color: #facc15;
+  background: #161616;
+}
+
+.stats-table td {
+  padding: .8rem 1rem;
+  text-align: center;
+  border-bottom: 1px solid #2a2a2a;
+  color: #c0c0c0;
+  font-size: 1rem;
+}
+
+.stats-table td:first-child {
+  text-align: left;
+  font-weight: 700;
+  color: #e8e8e8;
+}
+
+.messi-col   { color: #60a5fa !important; font-weight: 700; }
+.ronaldo-col { color: #f87171 !important; font-weight: 700; }
+
+.stats-table tr:hover td { background-color: #282828; }
+
+/* ── 13. VIDEO DIV ── */
+#video-div {
+  background: #202020;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.video-wrapper {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 2px solid #333;
+}
+
+.video-wrapper iframe {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  border: none;
+}
+
+.video-caption {
+  font-family: 'Open Sans', sans-serif;
+  font-size: .88rem;
+  color: #777;
+  font-style: italic;
+  margin-top: .9rem;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ── 14. TABLEAU DIV ── */
+#tableau-div {
+  background: #202020;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+/* ── 15. FOOTER ── */
+#page-footer {
+  background: #0f0f0f;
+  border-top: 3px solid #facc15;
+  padding: 1.75rem 2rem;
+  text-align: center;
+  font-family: 'Oswald', sans-serif;
+  font-size: .95rem;
+  color: #666;
+  letter-spacing: .04em;
+}
+
+#page-footer a {
+  color: #facc15;
+  text-decoration: none;
+  font-weight: 600;
+  margin: 0 .4rem;
+  transition: color .2s;
+}
+
+#page-footer a:hover { color: #ffffff; }
+
+.footer-sub {
+  font-size: .78rem;
+  margin-top: .5rem;
+  color: #444;
+}
+
+/* ── 16. ANCHOR SCROLL OFFSET ── */
+:target { scroll-margin-top: 70px; }
+
+/* ── 17. RESPONSIVE ── */
+@media (max-width: 650px) {
+  #site-header h1      { font-size: 3.2rem; }
+  #hero-text h2        { font-size: 2.8rem; }
+  .section-heading     { font-size: 2rem; }
+  #messi-div,
+  #ronaldo-div         { flex-direction: column; align-items: center; }
+  .player-img-wrap     { width: 100%; max-width: 100%; flex: none; }
+  .player-img          { width: 100%; height: 280px; }
+  .img-caption         { width: 100%; }
+}
+
+/* ── 18. TRIVIA CTA DIV ── */
+#trivia-div {
+  background: #202020;
+  border: 1px solid #333;
+  border-top: 3px solid #facc15;
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  margin: 2rem 0;
+  text-align: center;
+}
+
+#trivia-btn {
+  display: inline-block;
+  margin-top: 1.25rem;
+  background: #facc15;
+  color: #0f0f0f;
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1.5rem;
+  letter-spacing: .1em;
+  text-decoration: none;
+  padding: .85rem 2.5rem;
+  border-radius: 50px;
+  transition: background .2s, transform .15s;
+  box-shadow: 0 4px 20px rgba(250,204,21,0.3);
+}
+
+#trivia-btn:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px rgba(250,204,21,0.45);
+}
